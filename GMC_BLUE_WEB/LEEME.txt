@@ -184,3 +184,18 @@ MANTENIMIENTO FASE 2.3 — CATÁLOGO Y SESIÓN ÚNICOS
 - El registro de pedidos para usuarios autenticados se bloquea si el catálogo no confirmó la sincronización real con Supabase. Esto evita registrar productos del HTML local como si fueran registros válidos.
 - Se conserva el flujo de WhatsApp para visitantes sin sesión.
 - No se modifican tablas, datos, políticas RLS ni la función SQL. No ejecutar SQL adicional por esta corrección.
+
+
+AUDITORÍA Y REPARACIÓN LOCAL (28-11-2026)
+- El catálogo dinámico ahora verifica que los 4 SKU esperados existan una sola vez y que cada producto tenga UUID válido antes de reemplazar las tarjetas HTML. Si faltan productos o hay IDs inválidos, conserva las tarjetas estáticas.
+- El IBC conserva el precio referencial local S/ 1,600 incluso si Supabase devuelve un precio distinto, pero el flujo de pedido autenticado bloquea el registro cuando el precio de la BD no coincide con S/ 1,600 para evitar registrar un pedido con total incorrecto.
+- Se preservan los UUID de los cuatro productos como referencias locales. La fuente de verdad sigue siendo Supabase; deben confirmarse con supabase/verificar_ids_productos.sql.
+- Añadido supabase/diagnostico_permisos_rpc.sql (solo lectura) para inspeccionar definición/grants de is_admin y gmc_create_order, políticas RLS y grants de products/orders/order_items.
+- actualizar_precio_ibc.sql ahora requiere coincidencia de UUID + SKU + active + precio 0; revisar primero su SELECT. No se ejecutó ningún SQL ni se modificó Supabase desde esta sesión.
+
+
+REPARACION RPC/CATALOGO (2026-11-28):
+- Archivo supabase/REPARACION_PEDIDOS_CATALOGO.sql: migracion de permisos SELECT sujetos a RLS y RPC SECURITY DEFINER.
+- Ejecutar una sola vez en el SQL Editor de Supabase, tras revisar.
+- No cambia las politicas RLS existentes ni otorga INSERT directo a anon/authenticated.
+- El sitio local no queda conectado a produccion hasta que se aplique la migracion y se publique el nuevo frontend.

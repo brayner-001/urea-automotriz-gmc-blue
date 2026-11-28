@@ -48,7 +48,7 @@ document.querySelector('#productos .product-grid')?.addEventListener('click', ev
   const catalogMatch = findCatalogProduct({ name: productName });
   addProductToCart({
     name: catalogMatch?.name || productName,
-    price: catalogMatch ? Number(catalogMatch.price) : Math.max(0, Number(button.dataset.price) || 0),
+    price: catalogMatch ? (window.gmcGetEffectiveProductPrice ? window.gmcGetEffectiveProductPrice(catalogMatch) : Number(catalogMatch.price)) : Math.max(0, Number(button.dataset.price) || 0),
     image: catalogMatch?.image_url || button.dataset.image || button.closest('.product-card')?.querySelector('img')?.getAttribute('src') || '',
     productId: button.dataset.productId || catalogMatch?.id || null,
     unit: 'unidad'
@@ -238,10 +238,10 @@ if ('IntersectionObserver' in window) {
    Carrito local, cantidades, totales y pedido por WhatsApp.
    ========================================================= */
 const GMC_PRODUCTS = [
-  { name: 'Bidón automotriz 20 L', price: 65, image: 'assets/bidon_gmc.jpg' },
-  { name: 'Caja de urea 20 L', price: 58, image: 'assets/caja_gmc.jpg' },
-  { name: 'Cilindro industrial 208 L', price: 529, image: 'assets/cilindro_gmc.jpg' },
-  { name: 'Contenedor IBC 1,000 L', price: 1600, image: 'assets/ibc_gmc.jpg', productId: 'f9e57a6c-ce47-4f7d-ac3f-4fd8e656e8eb' }
+  { name: 'Bidón automotriz 20 L', price: 65, image: 'assets/bidon_gmc.jpg', productId: 'b89f4890-f3d2-428c-bb98-082b4c7fe3c7' },
+  { name: 'Caja de urea 20 L', price: 58, image: 'assets/caja_gmc.jpg', productId: 'd260b806-4911-4f2b-8565-d0201c71fb84' },
+  { name: 'Cilindro industrial 208 L', price: 529, image: 'assets/cilindro_gmc.jpg', productId: '78496b2c-5f14-493b-ad94-22ad169f4ebd' },
+  { name: 'Contenedor IBC 1,000 L', price: 1600, image: 'assets/ibc_gmc.jpg', productId: 'f9e57a6c-ce47-4f7d-ac3f-4fd8e65e68eb' }
 ];
 const CART_STORAGE_KEY = 'gmcBlueCartV2';
 const normalizeProductName = value => String(value || '')
@@ -264,7 +264,7 @@ function hydrateCartProductIds() {
     }
     if (match) {
       item.name = match.name;
-      item.price = Number(match.price);
+      item.price = window.gmcGetEffectiveProductPrice ? window.gmcGetEffectiveProductPrice(match) : Number(match.price);
       item.image = match.image_url || item.image;
     }
   });
@@ -417,10 +417,18 @@ document.getElementById('cartCheckout')?.addEventListener('click', async event =
   try {
     const { data: activeProducts, error: productsError } = await client
       .from('products')
-      .select('id,name,price,active')
+      .select('id,name,sku,price,active')
       .eq('active', true);
 
     if (productsError) throw new Error(`No se pudo verificar el catálogo en Supabase: ${productsError.message}`);
+
+    // El precio referencial IBC de S/ 1,600 es respaldo visual local mientras la
+    // base siga en cero. No se registra un pedido con un precio discrepante.
+    const ibcDatabaseProduct = (activeProducts || []).find(product => product.sku === '1000L-IBC');
+    if (gmcCart.some(item => item.productId === 'f9e57a6c-ce47-4f7d-ac3f-4fd8e65e68eb' || normalizeProductName(item.name).includes('contenedor ibc')) &&
+        (!ibcDatabaseProduct || Number(ibcDatabaseProduct.price) !== 1600)) {
+      throw new Error('El IBC figura con precio S/ 1,600 en la web, pero Supabase todavía no confirma ese precio. No se registró el pedido. Actualiza primero el precio del SKU 1000L-IBC en Supabase. Tu carrito se conserva.');
+    }
 
     const productsByName = new Map(
       (activeProducts || []).map(product => [normalizeNameForLookup(product.name), product])

@@ -2,7 +2,7 @@
 SELECT id, name, sku, price, active
 FROM public.products
 WHERE sku = '1000L-IBC'
-   OR id = 'f9e57a6c-ce47-4f7d-ac3f-4fd8e656e8eb'::uuid;
+   OR id = 'f9e57a6c-ce47-4f7d-ac3f-4fd8e65e68eb'::uuid;
 
 SELECT pg_get_functiondef('public.gmc_create_order(jsonb,text)'::regprocedure) AS definicion_rpc;
 

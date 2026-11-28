@@ -1,4 +1,21 @@
-# GMC BLUE — Backend de catálogo (Fase 1)
+# GMC BLUE — Supabase
+
+## Arquitectura actualmente usada por el frontend
+
+`catalog.js` en la versión entregada consulta `public.products` directamente mediante el cliente Supabase compartido inicializado en `auth.js`, con la clave publishable y sujeto a grants/RLS. La Edge Function `functions/catalog/index.ts` es una alternativa preparada localmente, pero **no es la ruta usada por este frontend y no se ha desplegado**.
+
+El catálogo solo sustituye las tarjetas HTML cuando valida que los cuatro SKU esperados aparecen una sola vez y que todos los registros tienen UUID válido. Ante una carga parcial/inválida conserva el catálogo HTML estático y bloquea el registro autenticado de pedidos mientras no se sincronice.
+
+## Diagnósticos seguros
+
+- `verificar_ids_productos.sql`: consulta de solo lectura de los cuatro productos y sus UUID/SKU/precios/estado.
+- `auditoria_catalogo.sql`: consulta de solo lectura sobre columnas, RLS, grants y roles de la tabla `products`.
+- `diagnostico_rpc_producto.sql`: definición de la RPC y verificación del IBC.
+- `diagnostico_permisos_rpc.sql`: consulta de solo lectura de `is_admin`, `gmc_create_order`, EXECUTE grants, políticas y grants de products/orders/order_items.
+
+No se ejecutaron cambios en Supabase. Revisar los resultados antes de aplicar cualquier ajuste de permisos.
+
+
 
 Esta Edge Function publica únicamente una lista limitada de productos activos. No expone la tabla mediante la Data API y no modifica las políticas RLS ni los grants existentes.
 
@@ -45,6 +62,6 @@ La función está preparada localmente, pero no está desplegada ni conectada a 
 
 ## Fase 2 · Pedidos reales
 
-Se incluye `gmc_create_order.sql`, una función RPC transaccional con `SECURITY INVOKER`. Valida sesión, productos activos y cantidades; calcula los importes con `products.price` en PostgreSQL; crea `orders` y `order_items` dentro de la misma transacción. No usa `service_role`, no crea tablas y no altera políticas RLS existentes.
+La reparación preparada en `REPARACION_PEDIDOS_CATALOGO.sql` y `gmc_create_order.sql` da SELECT a los roles de catálogo público (`anon`, `authenticated`) sujeto a la política RLS `products_read`; da SELECT de historial a `authenticated`, sujeto a las políticas RLS existentes; y cambia `gmc_create_order` a `SECURITY DEFINER` con `search_path` vacío. La RPC valida sesión, productos activos, cantidades y precios desde la BD, y solo se permite ejecutar a `authenticated`. No otorga INSERT/UPDATE/DELETE directos a visitantes ni elimina/modifica políticas RLS.
 
-Antes de habilitar pedidos, ejecutar una vez `gmc_create_order.sql` en SQL Editor. El frontend solo permite registrar pedidos a usuarios autenticados. Visitantes mantienen el flujo actual de WhatsApp sin guardar un pedido. Tras el registro, WhatsApp recibe el UUID del pedido. El historial de Mi cuenta consulta `orders` y su relación `order_items`, sujeto a las políticas RLS actuales.
+Para reparar los permisos de lectura y la RPC, ejecutar una sola vez `REPARACION_PEDIDOS_CATALOGO.sql` en SQL Editor, revisar resultados y no volver a ejecutarlo innecesariamente. El frontend solo permite registrar pedidos a usuarios autenticados. Visitantes mantienen el flujo actual de WhatsApp sin guardar un pedido. Tras el registro, WhatsApp recibe el UUID del pedido. El historial de Mi cuenta consulta `orders` y su relación `order_items`, sujeto a las políticas RLS actuales.

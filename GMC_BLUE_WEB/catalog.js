@@ -21,6 +21,17 @@
     return 'assets/bidon_gmc.jpg';
   };
 
+
+  // SKU como clave estable: nombres visibles pueden cambiar, los SKU/UUID no.
+  const EXPECTED_SKUS = ['20L-BIDON', '20L-CAJA', '208L-CILINDRO', '1000L-IBC'];
+  const REFERENCE_PRICES = { '20L-BIDON': 65, '20L-CAJA': 58, '208L-CILINDRO': 529, '1000L-IBC': 1600 };
+  const effectivePrice = product => {
+    const databasePrice = Number(product?.price);
+    if (product?.sku === '1000L-IBC') return REFERENCE_PRICES['1000L-IBC'];
+    return Number.isFinite(databasePrice) && databasePrice >= 0 ? databasePrice : 0;
+  };
+  window.gmcGetEffectiveProductPrice = effectivePrice;
+
   const node = (tag, className, text) => {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -32,8 +43,8 @@
     const fragment = document.createDocumentFragment();
 
     products.forEach(product => {
-      const price = Number(product.price);
-      const validPrice = Number.isFinite(price) && price >= 0 ? price : 0;
+      const validPrice = effectivePrice(product);
+      const databasePrice = Number(product.price);
       const name = String(product.name || 'Producto GMC BLUE');
       const description = String(product.description || 'Consulta los detalles de esta presentación.');
       const imageUrl = safeImage(product.image_url);
@@ -64,6 +75,8 @@
       button.type = 'button';
       button.dataset.product = name;
       button.dataset.price = String(validPrice);
+      button.dataset.databasePrice = String(databasePrice);
+      button.dataset.priceFallback = String(product.sku === '1000L-IBC' && databasePrice !== REFERENCE_PRICES['1000L-IBC']);
       button.dataset.image = imageUrl;
       button.dataset.productId = String(product.id || '');
       button.append(document.createTextNode(validPrice > 0 ? 'Agregar a cotización' : 'Solicitar cotización'));
@@ -83,9 +96,9 @@
     if (!quoteSelect) return;
     const previousName = quoteSelect.selectedOptions[0]?.dataset.name || '';
     const options = products.map(product => {
-      const price = Number(product.price);
+      const price = effectivePrice(product);
       const option = document.createElement('option');
-      option.value = Number.isFinite(price) && price >= 0 ? String(price) : '0';
+      option.value = String(price);
       option.dataset.name = String(product.name || 'Producto GMC BLUE');
       option.textContent = `${option.dataset.name}${Number(option.value) > 0 ? '' : ' (cotizar)'}`;
       return option;
@@ -118,13 +131,30 @@
         return;
       }
 
+      const skuCounts = new Map();
+      data.forEach(product => {
+        const sku = String(product?.sku || '').trim();
+        if (sku) skuCounts.set(sku, (skuCounts.get(sku) || 0) + 1);
+      });
+      const missing = EXPECTED_SKUS.filter(sku => skuCounts.get(sku) !== 1);
+      const returnedIds = data.map(product => String(product?.id || '')).filter(Boolean);
+      const duplicateIds = returnedIds.filter((id, index) => returnedIds.indexOf(id) !== index);
+      if (missing.length || duplicateIds.length) {
+        window.gmcCatalogSyncStatus = 'error';
+        window.gmcCatalogSyncError = `Catálogo incompleto, SKU duplicado o UUID repetido: ${missing.join(', ')}${duplicateIds.length ? ' UUID duplicado' : ''}.`;
+        console.error('GMC BLUE: Supabase no confirmó los cuatro SKU únicos. Se conserva el catálogo HTML original.', window.gmcCatalogSyncError);
+        return;
+      }
+
       const usable = data.filter(product =>
-        product && typeof product.name === 'string' &&
+        product && typeof product.name === 'string' && typeof product.sku === 'string' &&
+        typeof product.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(product.id) &&
         Number.isFinite(Number(product.price)) && Number(product.price) >= 0
       );
-      if (!usable.length) {
-        window.gmcCatalogSyncStatus = 'empty';
-        console.error('GMC BLUE: Supabase no devolvió productos válidos.');
+      if (usable.length !== EXPECTED_SKUS.length || EXPECTED_SKUS.some(sku => !usable.some(product => product.sku === sku))) {
+        window.gmcCatalogSyncStatus = 'error';
+        window.gmcCatalogSyncError = 'Uno o más productos tienen UUID/datos inválidos. Se conserva el catálogo HTML original.';
+        console.error('GMC BLUE: catálogo incompleto o con IDs inválidos.', window.gmcCatalogSyncError);
         return;
       }
 
