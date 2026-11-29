@@ -65,3 +65,28 @@ La función está preparada localmente, pero no está desplegada ni conectada a 
 La reparación preparada en `REPARACION_PEDIDOS_CATALOGO.sql` y `gmc_create_order.sql` da SELECT a los roles de catálogo público (`anon`, `authenticated`) sujeto a la política RLS `products_read`; da SELECT de historial a `authenticated`, sujeto a las políticas RLS existentes; y cambia `gmc_create_order` a `SECURITY DEFINER` con `search_path` vacío. La RPC valida sesión, productos activos, cantidades y precios desde la BD, y solo se permite ejecutar a `authenticated`. No otorga INSERT/UPDATE/DELETE directos a visitantes ni elimina/modifica políticas RLS.
 
 Para reparar los permisos de lectura y la RPC, ejecutar una sola vez `REPARACION_PEDIDOS_CATALOGO.sql` en SQL Editor, revisar resultados y no volver a ejecutarlo innecesariamente. El frontend solo permite registrar pedidos a usuarios autenticados. Visitantes mantienen el flujo actual de WhatsApp sin guardar un pedido. Tras el registro, WhatsApp recibe el UUID del pedido. El historial de Mi cuenta consulta `orders` y su relación `order_items`, sujeto a las políticas RLS actuales.
+
+
+## Listas guardadas (opt-in del cliente)
+
+`listas_guardadas.sql` crea las tablas `saved_lists` y `saved_list_items`, con RLS para que cada cliente solo lea/renombre/elimine sus propias listas. La creación de una lista se realiza mediante la RPC `gmc_save_list`, que valida autenticación, productos activos, UUID y cantidades. El frontend solo guarda una lista cuando el cliente pulsa **Guardar lista de productos** en el carrito; los pedidos no se convierten automáticamente en listas. La función no guarda precios, por lo que al cargar la lista se recuperan precios vigentes del catálogo.
+
+Aplicar este archivo una sola vez en SQL Editor. No modifica `orders`, `order_items` ni `products`.
+
+`consulta_pedidos_clientes.sql` es una consulta de solo lectura para el administrador que une `orders.user_id` con `auth.users.id` y muestra el correo del cliente. Ejecutarla solo desde el SQL Editor con rol administrativo; no publicar sus resultados en la web.
+
+
+## Mejora · Gestión del historial de pedidos
+
+El frontend ahora permite desplegar/ocultar el detalle de cada pedido, con cantidades y subtotales por línea. Los pedidos `pending` muestran la acción **Cancelar pedido**. La cancelación cambia el estado a `cancelled` y conserva el pedido y sus líneas como historial; no se ofrece borrado permanente.
+
+Para habilitar la cancelación, revisar y ejecutar `gmc_cancel_order.sql` una vez en Supabase SQL Editor. La RPC valida `auth.uid()`, el propietario y que el pedido siga en estado `pending`; no concede permisos directos de UPDATE al navegador. Si la migración no se aplica, el historial y el detalle siguen funcionando, pero la cancelación mostrará un aviso.
+
+En **Mis listas guardadas**, las tarjetas se enumeran por orden de visualización (1, 2, 3...). Al guardar una lista nueva, el nombre sugerido continúa la secuencia (`Lista 1`, `Lista 2`, etc.); el cliente puede editarlo antes de confirmar. El guardado sigue siendo explícito, no crea pedidos y no modifica ni vacía el carrito.
+
+## Verificación local de esta entrega
+
+- `auth.js`: validado con `node --check` (sin errores de sintaxis).
+- La interfaz de detalle y cancelación se genera desde el historial existente.
+- No se ejecutó SQL ni se modificó Supabase desde esta entrega.
+- Pendiente en el entorno Supabase: aplicar `gmc_cancel_order.sql` y probar la cancelación real con una cuenta autenticada y un pedido `pending`.

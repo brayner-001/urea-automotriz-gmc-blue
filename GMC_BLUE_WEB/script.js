@@ -254,6 +254,30 @@ function findCatalogProduct(item) {
     normalizeProductName(product.name) === key
   ) || null;
 }
+
+// API limitada para la sección de listas guardadas de Mi cuenta.
+window.gmcGetCartSnapshot = () => gmcCart.map(item => {
+  const match = gmcCatalogProducts.find(p => p.id === item.productId) || findCatalogProduct(item);
+  return { productId: match?.id || item.productId || null, sku: match?.sku || item.sku || null, name: match?.name || String(item.name || ''), qty: Math.min(9999, Math.max(1, Number(item.qty) || 1)) };
+});
+window.gmcMergeSavedListIntoCart = (savedItems = []) => {
+  let added = 0, skipped = [];
+  for (const saved of savedItems) {
+    const product = gmcCatalogProducts.find(p => p.id === saved.product_id)
+      || gmcCatalogProducts.find(p => p.sku && p.sku === saved.sku)
+      || findCatalogProduct({ name: saved.product_name });
+    if (!product) { skipped.push(saved.product_name || saved.sku || 'Producto'); continue; }
+    const effective = window.gmcGetEffectiveProductPrice ? window.gmcGetEffectiveProductPrice(product) : Number(product.price || 0);
+    const image = product.image_url || 'assets/bidon_gmc.jpg';
+    const existing = gmcCart.find(item => item.productId === product.id || normalizeProductName(item.name) === normalizeProductName(product.name));
+    const qty = Math.min(9999, Math.max(1, Number(saved.quantity) || 1));
+    if (existing) { existing.qty = Math.min(9999, existing.qty + qty); existing.productId = product.id; existing.name = product.name; existing.price = effective; existing.image = image; existing.sku = product.sku; }
+    else gmcCart.push({ productId: product.id, name: product.name, sku: product.sku, price: effective, image, unit: 'unidad', qty });
+    added++;
+  }
+  saveCart(); renderCart(); if (added) openCart();
+  return { added, skipped };
+};
 function hydrateCartProductIds() {
   let changed = false;
   gmcCart.forEach(item => {
@@ -264,6 +288,7 @@ function hydrateCartProductIds() {
     }
     if (match) {
       item.name = match.name;
+      item.sku = match.sku || item.sku;
       item.price = window.gmcGetEffectiveProductPrice ? window.gmcGetEffectiveProductPrice(match) : Number(match.price);
       item.image = match.image_url || item.image;
     }
@@ -498,47 +523,56 @@ window.addEventListener('gmc:catalog-loaded', event => {
 });
 
 /* =========================================================
-   GMC BLUE · SONIDO DE INTERACCIÓN
-   Efecto breve tipo gota, opt-in y sin audio automático.
+   GMC BLUE · SONIDO DE GOTA EN INTERACCIONES
+   Activo por defecto; AudioContext se inicia en el primer gesto
+   del usuario para respetar las políticas de reproducción del navegador.
    ========================================================= */
-let soundEnabled = false;
 let audioContext = null;
-const soundToggle = document.getElementById('soundToggle');
+let soundReady = false;
+
 function playDropSound() {
-  if (!soundEnabled) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     audioContext ||= new AudioCtx();
     if (audioContext.state === 'suspended') audioContext.resume();
+
     const now = audioContext.currentTime;
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(1050, now);
-    oscillator.frequency.exponentialRampToValueAtTime(430, now + 0.11);
+    oscillator.frequency.setValueAtTime(980, now);
+    oscillator.frequency.exponentialRampToValueAtTime(520, now + 0.095);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.075, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.009);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
     oscillator.connect(gain);
     gain.connect(audioContext.destination);
     oscillator.start(now);
-    oscillator.stop(now + 0.17);
-  } catch (_) {}
-}
-soundToggle?.addEventListener('click', () => {
-  soundEnabled = !soundEnabled;
-  soundToggle.setAttribute('aria-pressed', String(soundEnabled));
-  soundToggle.innerHTML = soundEnabled
-    ? '<i class="fa-solid fa-droplet"></i><span>Sonido activado</span>'
-    : '<i class="fa-solid fa-volume-xmark"></i><span>Sonido apagado</span>';
-  if (soundEnabled) playDropSound();
-});
-document.addEventListener('click', event => {
-  if (!soundEnabled) return;
-  if (event.target.closest('button, .btn, .nav-cta, .text-link, .video-text-link, .back-top, .cart-trigger')) {
-    playDropSound();
+    oscillator.stop(now + 0.15);
+  } catch (_) {
+    // El sonido es decorativo: nunca debe interrumpir una acción comercial.
   }
+}
+
+document.addEventListener('click', event => {
+  const interactive = event.target.closest(
+    'button, a, input, select, textarea, [role="button"], .product-card'
+  );
+  if (!interactive) return;
+
+  // El primer clic autoriza al navegador a crear/reanudar el contexto de audio.
+  if (!soundReady) {
+    soundReady = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      try {
+        audioContext ||= new AudioCtx();
+        if (audioContext.state === 'suspended') audioContext.resume();
+      } catch (_) {}
+    }
+  }
+  playDropSound();
 }, true);
 
 /* =========================================================

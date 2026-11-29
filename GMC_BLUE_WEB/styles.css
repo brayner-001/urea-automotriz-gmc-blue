@@ -660,17 +660,8 @@ body.cart-open{overflow:hidden}
 .cart-footer p{font-size:10px;line-height:1.6;color:#819baa;margin:9px 0 15px}
 .cart-checkout{width:100%;justify-content:center}
 .cart-clear{display:block;margin:12px auto 0;border:0;background:transparent;color:#9ab1bf;font-size:10px;text-decoration:underline}
-.sound-toggle{
-  position:fixed;z-index:9000;left:22px;bottom:22px;display:flex;align-items:center;gap:9px;
-  padding:11px 14px;border-radius:999px;border:1px solid rgba(57,196,232,.28);
-  background:rgba(5,22,34,.92);backdrop-filter:blur(12px);color:#dff7ff;
-  box-shadow:0 8px 28px rgba(0,0,0,.25);font:700 10px var(--font)
-}
-.sound-toggle i{color:var(--cyan);font-size:13px}
-.sound-toggle[aria-pressed="true"]{border-color:rgba(104,220,142,.55)}
-.sound-toggle[aria-pressed="true"] i{color:#72df9c}
 .product-button{display:flex;align-items:center;justify-content:center;gap:9px}
-.product-button:focus-visible,.cart-trigger:focus-visible,.sound-toggle:focus-visible,
+.product-button:focus-visible,.cart-trigger:focus-visible,
 .cart-drawer button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .gmc-lightbox .lightbox-image{cursor:zoom-out}
 .gmc-lightbox .lightbox-figure{cursor:zoom-out}
@@ -690,7 +681,6 @@ body.cart-open{overflow:hidden}
   .cart-head{padding:20px 18px 16px}
   .cart-items{padding:6px 18px}
   .cart-footer{padding:16px 18px calc(16px + env(safe-area-inset-bottom))}
-  .sound-toggle{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 12px}
   .floating-whatsapp{bottom:calc(16px + env(safe-area-inset-bottom));right:14px}
   .gmc-lightbox{padding:64px 8px calc(76px + env(safe-area-inset-bottom))}
   .lightbox-image{max-height:calc(100dvh - 170px);max-width:100vw;border-radius:5px}
@@ -706,7 +696,6 @@ body.cart-open{overflow:hidden}
   .cart-item>img{width:62px;height:62px}
   .cart-item-main>b{font-size:11px}
   .cart-total strong{font-size:18px}
-  .sound-toggle{font-size:9px}
   .hero-actions{flex-wrap:wrap}
 }
 @media(hover:none){
@@ -726,7 +715,7 @@ body.cart-open{overflow:hidden}
 .account-close{width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:#102b3d;color:#fff;font-size:16px;cursor:pointer}
 .account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:23px 0 17px;border-radius:10px;background:#061522}.account-tabs button{min-height:39px;border:0;border-radius:7px;background:transparent;color:#9bb1bf;font:700 11px var(--font);cursor:pointer}.account-tabs button.is-active{background:#123c52;color:#eafaff;box-shadow:inset 0 0 0 1px rgba(57,196,232,.25)}
 .account-form{display:grid;gap:9px}.account-form[hidden],.account-summary[hidden]{display:none}.account-form label{margin-top:7px;color:#c6d8e2;font-size:10px;font-weight:700}.account-form input{width:100%;min-height:46px;padding:0 13px;border:1px solid rgba(160,190,207,.22);border-radius:8px;background:#061522;color:#f4f9fc;font:500 12px var(--font);outline:none}.account-form input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(57,196,232,.12)}.account-form input::placeholder{color:#71899a}.account-submit{width:100%;min-height:46px;justify-content:center;margin-top:12px;border:0;cursor:pointer}.account-submit:disabled{opacity:.65;cursor:wait}.account-privacy,.account-status{font-size:9px;line-height:1.6;color:#819baa;text-align:center}.account-privacy{margin:5px 0 0}.account-status{margin:16px 0 0}.auth-message{padding:11px 12px;margin:0 0 14px;border-radius:8px;background:rgba(57,196,232,.1);color:#c8f2ff;font-size:11px;line-height:1.55}.auth-message[data-type="error"]{background:rgba(240,100,100,.12);color:#ffb6b6}.auth-message[data-type="success"]{background:rgba(75,205,133,.12);color:#a9f0c5}
-.account-summary{text-align:center;padding:12px 0 4px}.account-avatar{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 13px;border-radius:50%;background:#123c52;color:var(--cyan);font-size:22px}.account-summary h3{font:800 18px var(--display);margin:0 0 5px}.account-summary p{font-size:11px;color:#9eb4c2;overflow-wrap:anywhere}.account-role{display:inline-block;margin:7px 0 10px;padding:6px 11px;border-radius:30px;background:rgba(57,196,232,.12);color:#aeeeff;font-size:10px;font-weight:800}
+.account-summary{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;padding:2px 0 12px}.account-avatar{grid-column:1;grid-row:1 / span 3;width:44px;height:44px;display:grid;place-items:center;margin:0;border-radius:50%;background:#123c52;color:var(--cyan);font-size:18px}.account-summary h3{grid-column:2;font:800 16px var(--display);margin:0 0 2px}.account-summary p{grid-column:2;font-size:10px;color:#9eb4c2;overflow-wrap:anywhere;margin:0 0 3px}.account-role{grid-column:2;display:inline-block;width:max-content;margin:0;padding:4px 9px;border-radius:30px;background:rgba(57,196,232,.12);color:#aeeeff;font-size:9px;font-weight:800}.account-summary .account-orders,.account-summary .account-saved-lists,.account-summary #logoutButton{grid-column:1 / -1}
 body.account-open{overflow:hidden}.account-close:focus-visible,.account-tabs button:focus-visible,.account-trigger:focus-visible,.account-form button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media(max-width:760px){.account-trigger{width:42px;height:42px;min-height:42px;padding:0}.account-trigger span{display:none}.account-panel{padding:23px 19px;border-radius:15px}.account-modal{padding:12px}}
 
@@ -741,3 +730,126 @@ body.account-open{overflow:hidden}.account-close:focus-visible,.account-tabs but
 .order-card-meta{font-size:9px;color:#9eb4c2;margin-top:6px;line-height:1.5}
 .order-status{font-size:9px;font-weight:800;color:#aeeeff;text-transform:uppercase}
 .order-items-summary{font-size:9px;color:#c6d8e2;margin-top:6px;line-height:1.5}
+
+
+/* GMC BLUE · Listas de productos guardadas (opt-in del cliente) */
+.cart-save-list{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:38px;margin:12px 0 0;border:1px solid rgba(57,196,232,.26);border-radius:8px;background:rgba(13,53,75,.55);color:#bdefff;font:700 10px var(--font);cursor:pointer;transition:.2s}
+.cart-save-list:hover{border-color:var(--cyan);background:rgba(20,115,157,.24)}
+.cart-save-list:disabled{opacity:.55;cursor:wait}
+.account-saved-lists{margin:20px 0 9px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);text-align:left}
+.account-saved-lists h3{font:800 15px var(--display);margin:0 0 10px;color:#f3f8fb}
+.saved-lists-message{margin:7px 0;color:#9eb4c2;font-size:10px;line-height:1.55}
+.saved-lists-message[data-type="error"]{color:#ffb6b6}
+.saved-lists-list{display:grid;gap:9px}
+.saved-list-card{padding:11px 12px;border:1px solid rgba(57,196,232,.18);border-radius:9px;background:#061522}
+.saved-list-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;color:#eafaff;font-size:10px}
+.saved-list-head span{font-size:9px;color:#83a0b3;white-space:nowrap}
+.saved-list-items-summary{margin:7px 0 10px;color:#c6d8e2;font-size:9px;line-height:1.6;overflow-wrap:anywhere}
+.saved-list-actions{display:flex;flex-wrap:wrap;gap:6px}
+.saved-list-actions button{min-height:30px;padding:6px 9px;border:1px solid rgba(57,196,232,.2);border-radius:7px;background:#0d2a3c;color:#bdefff;font:700 9px var(--font);cursor:pointer}
+.saved-list-actions button[data-saved-list-delete]{color:#ffb6b6;border-color:rgba(240,100,100,.2);background:rgba(75,30,40,.2)}
+.saved-list-actions button:hover{border-color:var(--cyan)}
+
+
+/* GMC BLUE · Acciones dinámicas del historial de pedidos */
+.order-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.order-card-actions button{min-height:30px;padding:6px 10px;border:1px solid rgba(57,196,232,.22);border-radius:7px;background:#0d2a3c;color:#bdefff;font:700 9px var(--font);cursor:pointer;transition:.2s}
+.order-card-actions button:hover{border-color:var(--cyan);background:rgba(20,115,157,.24)}
+.order-card-actions button:disabled{opacity:.55;cursor:wait}
+.order-card-actions .order-cancel-button{color:#ffb6b6;border-color:rgba(240,100,100,.25);background:rgba(75,30,40,.2)}
+.order-card-actions .order-cancel-button:hover{border-color:#ff8d98;background:rgba(110,35,45,.28)}
+.order-detail{margin-top:10px;padding:10px;border:1px solid rgba(57,196,232,.12);border-radius:7px;background:rgba(3,17,28,.65)}
+.order-detail-items{display:grid;gap:7px}
+.order-detail-line{display:flex;justify-content:space-between;gap:12px;color:#c6d8e2;font-size:10px;line-height:1.45}
+.order-detail-line strong{color:#eafaff;white-space:nowrap}
+.order-status[data-status="cancelled"]{color:#ffb6b6}
+.order-status[data-status="completed"]{color:#a8e6b6}
+.order-status[data-status="pending"]{color:#aeeeff}
+.saved-list-head strong{overflow-wrap:anywhere}
+@media(max-width:480px){.order-card-actions button{flex:1 1 auto}.order-detail-line{font-size:9px}}
+
+
+/* GMC BLUE · Totales destacados en pedidos y listas guardadas */
+.account-total-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:10px;
+  padding:10px 12px;
+  border:1px solid rgba(38,190,225,.34);
+  border-radius:8px;
+  background:linear-gradient(90deg,rgba(8,91,128,.24),rgba(7,32,48,.72));
+  color:#bdefff;
+  font-size:11px;
+}
+.account-total-row strong{
+  color:#65e2ff;
+  font-size:14px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.order-card-actions .order-hide-button{
+  color:#ffb6b6;
+  border-color:rgba(240,100,100,.25);
+  background:rgba(75,30,40,.2);
+}
+.saved-list-total{margin:9px 0 11px}
+@media(max-width:480px){
+  .account-total-row{font-size:10px;padding:9px}
+  .account-total-row strong{font-size:13px}
+}
+
+
+/* GMC BLUE 2.0 · Interacciones refinadas para pedidos y listas */
+.orders-list{max-height:none;overflow:visible;gap:12px}
+.order-card,.saved-list-card{padding:14px;border-radius:12px;transition:border-color .2s ease,transform .2s ease,background .2s ease}
+.order-card:hover,.saved-list-card:hover{border-color:rgba(57,196,232,.42);background:#071a29}
+.order-card-head{font-size:11px}
+.order-card-meta{font-size:10px}
+.order-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:30px;background:rgba(57,196,232,.10);letter-spacing:.35px}
+.order-status[data-status="pending"]{background:rgba(57,196,232,.12);color:#8ce8ff}
+.order-status[data-status="confirmed"],.order-status[data-status="processing"]{background:rgba(230,174,75,.12);color:#ffd48a}
+.order-status[data-status="completed"]{background:rgba(75,205,133,.12);color:#a8e6b6}
+.order-status[data-status="cancelled"]{background:rgba(240,100,100,.12);color:#ffb6b6}
+.order-card-actions button,.saved-list-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 12px;border-radius:8px;font-size:10px;font-weight:750;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.order-card-actions button:active,.saved-list-actions button:active{transform:scale(.97)}
+.order-card-actions button[data-order-whatsapp]{border-color:rgba(53,190,119,.32);background:rgba(26,105,72,.2);color:#a8f0c9}
+.order-card-actions button[data-order-whatsapp]:hover{border-color:#45ca8a;background:rgba(26,125,82,.3)}
+.order-card-actions button[data-order-detail-toggle],.saved-list-actions button[data-saved-list-load]{background:linear-gradient(135deg,rgba(8,105,148,.35),rgba(13,53,75,.8))}
+.order-detail{padding:13px;border-radius:9px;animation:gmcDetailIn .2s ease}
+.order-detail-line{font-size:11px;padding:3px 0}
+.saved-list-head{font-size:11px;align-items:center}
+.saved-list-head strong{line-height:1.45}
+.saved-list-items-summary{font-size:10px;line-height:1.7}
+.saved-list-actions button[data-saved-list-delete]{color:#ffb6b6}
+.account-total-row{padding:12px 14px;border-radius:9px}
+.account-total-row strong{font-size:15px}
+.gmc-dialog[hidden]{display:none}
+.gmc-dialog{position:fixed;inset:0;z-index:14000;display:grid;place-items:center;padding:18px;background:rgba(0,8,15,.76);backdrop-filter:blur(9px);animation:gmcFadeIn .16s ease}
+.gmc-dialog-panel{width:min(100%,420px);padding:24px;border:1px solid rgba(57,196,232,.24);border-radius:17px;background:linear-gradient(155deg,#0c2637,#061522 72%);box-shadow:0 24px 80px rgba(0,0,0,.48);color:#effaff}
+.gmc-dialog-icon{width:42px;height:42px;display:grid;place-items:center;margin-bottom:14px;border-radius:13px;background:rgba(57,196,232,.12);color:#65e2ff;font-size:17px}
+.gmc-dialog-icon[data-tone="danger"]{background:rgba(240,100,100,.12);color:#ff9da5}
+.gmc-dialog-icon[data-tone="edit"]{background:rgba(57,196,232,.12);color:#65e2ff}
+.gmc-dialog-panel h3{margin:0 0 8px;font:800 18px var(--display)}
+.gmc-dialog-panel p{margin:0;color:#a9c0ce;font-size:12px;line-height:1.65}
+.gmc-dialog-label{display:block;margin:17px 0 7px;color:#cce4ef;font-size:11px;font-weight:750}
+.gmc-dialog-input{width:100%;min-height:44px;padding:0 12px;border:1px solid rgba(57,196,232,.3);border-radius:9px;outline:none;background:#04121e;color:#f4fbff;font:500 13px var(--font)}
+.gmc-dialog-input:focus{border-color:#39c4e8;box-shadow:0 0 0 3px rgba(57,196,232,.13)}
+.gmc-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+.gmc-dialog-actions button{min-height:39px;padding:9px 14px;border-radius:9px;font:750 11px var(--font);cursor:pointer;transition:.18s ease}
+.gmc-dialog-cancel{border:1px solid rgba(164,192,208,.2);background:rgba(255,255,255,.04);color:#c8d9e3}
+.gmc-dialog-confirm{border:1px solid rgba(57,196,232,.4);background:linear-gradient(110deg,#087eae,#19a8cf);color:white;box-shadow:0 7px 20px rgba(0,130,180,.18)}
+.gmc-dialog-confirm:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.gmc-dialog-icon[data-tone="danger"]~.gmc-dialog-actions .gmc-dialog-confirm{border-color:rgba(240,100,100,.3);background:linear-gradient(110deg,#923b4a,#c34e5e)}
+@keyframes gmcFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes gmcDetailIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){
+ .order-card-actions button,.saved-list-actions button{flex:1 1 calc(50% - 6px);min-height:40px}
+ .gmc-dialog-panel{padding:20px;border-radius:14px}
+ .gmc-dialog-actions button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.gmc-dialog,.order-detail{animation:none!important}.order-card,.saved-list-card,.order-card-actions button,.saved-list-actions button{transition:none!important}}
+
+.account-tabs[hidden]{display:none!important}
+.account-summary .account-orders{margin-top:12px;padding-top:13px}

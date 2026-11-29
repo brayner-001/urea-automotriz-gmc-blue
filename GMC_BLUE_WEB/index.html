@@ -294,9 +294,8 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compras" aria-hidden="true">
     <div class="cart-head"><div><span class="cart-eyebrow">GMC BLUE · PEDIDO</span><h2>Tu carrito</h2></div><button class="cart-close" id="cartClose" type="button" aria-label="Cerrar carrito"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="cart-items" id="cartItems"><div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><b>Tu carrito está vacío</b><span>Agrega una presentación para comenzar tu pedido.</span></div></div>
-    <div class="cart-footer"><div class="cart-total"><span>Total referencial</span><strong id="cartTotal">S/ 0.00</strong></div><p>El precio final se confirma según volumen, disponibilidad y destino. Los productos «A cotizar» se consultan por WhatsApp.</p><button class="btn btn-primary cart-checkout" id="cartCheckout" type="button">Continuar por WhatsApp <i class="fa-brands fa-whatsapp"></i></button><button class="cart-clear" id="cartClear" type="button">Vaciar carrito</button></div>
+    <div class="cart-footer"><div class="cart-total"><span>Total referencial</span><strong id="cartTotal">S/ 0.00</strong></div><p>El precio final se confirma según volumen, disponibilidad y destino. Los productos «A cotizar» se consultan por WhatsApp.</p><button class="btn btn-primary cart-checkout" id="cartCheckout" type="button">Continuar por WhatsApp <i class="fa-brands fa-whatsapp"></i></button><button class="cart-save-list" id="cartSaveList" type="button"><i class="fa-solid fa-bookmark"></i> Guardar lista de productos</button><button class="cart-clear" id="cartClear" type="button">Vaciar carrito</button></div>
   </aside>
-  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Activar sonidos"><i class="fa-solid fa-volume-xmark"></i><span>Sonido apagado</span></button>
   <a class="floating-whatsapp" id="floatingWhatsapp" href="#" aria-label="Contactar por WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 
   <section class="account-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" hidden>
@@ -320,6 +319,11 @@
           <p class="orders-loading" id="ordersMessage">Cargando historial…</p>
           <div id="ordersList" class="orders-list"></div>
         </section>
+        <section class="account-saved-lists" id="savedListsSection" aria-labelledby="savedListsTitle">
+          <h3 id="savedListsTitle">Mis listas guardadas</h3>
+          <p class="saved-lists-message" id="savedListsMessage">Cargando listas…</p>
+          <div id="savedListsList" class="saved-lists-list"></div>
+        </section>
         <button class="btn btn-primary account-submit" id="logoutButton" type="button">Cerrar sesión</button>
       </div>
       <form class="account-form" id="loginForm">
@@ -340,6 +344,20 @@
         <p class="account-privacy">Al crear una cuenta, tus datos de acceso se gestionan mediante Supabase Auth.</p>
       </form>
       <p class="account-status" id="supabaseStatus">Preparando servicio de autenticación…</p>
+    </div>
+  </section>
+
+  <section class="gmc-dialog" id="gmcActionDialog" role="alertdialog" aria-modal="true" aria-labelledby="gmcDialogTitle" aria-describedby="gmcDialogDescription" hidden>
+    <div class="gmc-dialog-panel">
+      <span class="gmc-dialog-icon" id="gmcDialogIcon"><i class="fa-solid fa-circle-question"></i></span>
+      <h3 id="gmcDialogTitle">Confirmar acción</h3>
+      <p id="gmcDialogDescription"></p>
+      <label class="gmc-dialog-label" id="gmcDialogLabel" for="gmcDialogInput" hidden></label>
+      <input id="gmcDialogInput" class="gmc-dialog-input" type="text" maxlength="80" hidden>
+      <div class="gmc-dialog-actions">
+        <button type="button" class="gmc-dialog-cancel" id="gmcDialogCancel">Volver</button>
+        <button type="button" class="gmc-dialog-confirm" id="gmcDialogConfirm">Confirmar</button>
+      </div>
     </div>
   </section>
 
