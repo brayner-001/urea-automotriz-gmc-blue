@@ -6,6 +6,54 @@ menuToggle?.addEventListener('click', () => {
 });
 mainNav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mainNav.classList.remove('open')));
 
+// Navegación por apartados: solo se muestra el contenido de la sección activa.
+const pageSections = {
+  inicio: ['#inicio', '.ticker'],
+  empresa: ['#empresa', '.stats-band', '.recognition', '.campaign-banners', '.gallery', '.leadership'],
+  productos: ['#productos'],
+  aplicaciones: ['#aplicaciones'],
+  logistica: ['#logistica', '.equipment-section'],
+  conocimiento: ['#conocimiento'],
+  contacto: ['#cotizador', '#contacto']
+};
+const pageHashes = Object.fromEntries(
+  Object.entries(pageSections).flatMap(([page, selectors]) =>
+    selectors.map(selector => [selector.startsWith('#') ? selector : null, page]).filter(([hash]) => hash)
+  )
+);
+function showPage(page, updateHash = false) {
+  if (!pageSections[page]) page = 'inicio';
+  document.body.dataset.page = page;
+  document.querySelectorAll('main > *').forEach(section => section.classList.remove('page-visible'));
+  pageSections[page].forEach(selector => document.querySelectorAll(selector).forEach(section => section.classList.add('page-visible')));
+  document.querySelector('.footer')?.classList.toggle('page-footer-visible', page === 'contacto');
+  mainNav?.querySelectorAll('a[href^="#"]').forEach(link => {
+    const active = pageHashes[link.getAttribute('href')] === page;
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  if (updateHash) history.pushState(null, '', page === 'inicio' ? '#inicio' : `#${Object.keys(pageHashes).find(hash => pageHashes[hash] === page)?.slice(1) || 'inicio'}`);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  const page = pageHashes[link.getAttribute('href')];
+  if (!page) return;
+  event.preventDefault();
+  showPage(page, true);
+  mainNav?.classList.remove('open');
+  if (menuToggle) menuToggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+});
+window.addEventListener('popstate', () => {
+  showPage(pageHashes[location.hash] || 'inicio');
+});
+window.addEventListener('hashchange', () => {
+  showPage(pageHashes[location.hash] || 'inicio');
+});
+showPage(pageHashes[location.hash] || 'inicio');
+
+
 const productSelect = document.getElementById('productSelect');
 const quantityInput = document.getElementById('quantity');
 const estimateValue = document.getElementById('estimateValue');
@@ -22,10 +70,10 @@ quantityInput?.addEventListener('input', updateEstimate);
 document.getElementById('minusQty')?.addEventListener('click', () => { quantityInput.value = Math.max(1, Number(quantityInput.value) - 1); updateEstimate(); });
 document.getElementById('plusQty')?.addEventListener('click', () => { quantityInput.value = Math.min(9999, Number(quantityInput.value) + 1); updateEstimate(); });
 
+const GMC_WHATSAPP_PHONE = '573159056227'; // +57 315 9056227, número comercial confirmado.
+
 function openWhatsApp(message) {
-  // Sin número comercial confirmado: WhatsApp permite elegir el destinatario.
-  // Cuando GMC BLUE confirme su número, colócalo aquí con prefijo 51 y sin + ni espacios.
-  const phone = '';
+  const phone = GMC_WHATSAPP_PHONE;
   const url = phone
     ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
     : `https://wa.me/?text=${encodeURIComponent(message)}`;
@@ -37,7 +85,9 @@ document.getElementById('sendQuote')?.addEventListener('click', () => {
   const name = option.dataset.name;
   const qty = Math.max(1, Number(quantityInput.value) || 1);
   const price = Number(productSelect.value);
-  const total = price > 0 ? 'S/ ' + (price * qty).toFixed(2) : 'A cotizar';
+  const gross = price * qty;
+  const breakdown = taxInclusiveBreakdown(gross);
+  const total = price > 0 ? `${money(gross)} (IGV incluido; valor de venta ${money(breakdown.net)} + IGV ${money(breakdown.tax)})` : 'A cotizar';
   openWhatsApp(`Hola, GMC BLUE. Deseo solicitar una cotización.\\n\\nPresentación: ${name}\\nCantidad: ${qty}\\nEstimado referencial: ${total}\\n\\nPor favor, confirmen precio, disponibilidad y condiciones de entrega.`);
 });
 // Delegación de eventos: también funciona cuando el catálogo se renderiza desde Supabase.
@@ -79,13 +129,41 @@ document.getElementById('contactEmail')?.addEventListener('click', function(e) {
 
 
 
-// Pausa los demás videos cuando comienza una reproducción.
+// Mantiene un solo video reproduciéndose y muestra sus controles rápidos.
 document.querySelectorAll('.video-grid video, .video-featured video').forEach(video => {
+  const frame = video.closest('.video-frame');
   video.addEventListener('play', () => {
+    frame?.classList.add('is-playing');
     document.querySelectorAll('.video-grid video, .video-featured video').forEach(other => {
       if (other !== video && !other.paused) other.pause();
     });
   });
+  ['pause', 'ended'].forEach(event => video.addEventListener(event, () => frame?.classList.remove('is-playing')));
+});
+
+// Controles compactos: retroceder y adelantar 10 segundos.
+document.querySelectorAll('.video-grid video, .video-featured video').forEach(video => {
+  const frame = video.closest('.video-frame');
+  if (!frame || frame.querySelector('.video-seek-controls')) return;
+  const controls = document.createElement('div');
+  controls.className = 'video-seek-controls';
+  controls.setAttribute('aria-label', 'Controles rápidos del video');
+  [[-10, 'Retroceder 10 segundos', 'fa-backward'], [10, 'Adelantar 10 segundos', 'fa-forward']].forEach(([delta, label, icon]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'video-seek-button';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
+    button.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const duration = Number.isFinite(video.duration) ? video.duration : Infinity;
+      try { video.currentTime = Math.max(0, Math.min(duration, (Number(video.currentTime) || 0) + delta)); } catch (_) {}
+    });
+    controls.append(button);
+  });
+  frame.append(controls);
 });
 
 // Animaciones de entrada al desplazarse: si no hay soporte, el contenido sigue visible.
@@ -313,7 +391,17 @@ const cartBackdrop = document.getElementById('cartBackdrop');
 const cartItemsEl = document.getElementById('cartItems');
 const cartCountEl = document.getElementById('cartCount');
 const cartTotalEl = document.getElementById('cartTotal');
+const cartNetEl = document.getElementById('cartNet');
+const cartTaxEl = document.getElementById('cartTax');
 const money = value => 'S/ ' + Number(value).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+// Los precios del catálogo ya incluyen IGV. Esta función solo desglosa el impuesto;
+// nunca lo vuelve a sumar al total ni modifica los importes enviados a Supabase.
+const GMC_IGV_RATE = 0.18;
+const taxInclusiveBreakdown = gross => {
+  const total = Math.max(0, Number(gross) || 0);
+  const net = total / (1 + GMC_IGV_RATE);
+  return { net, tax: total - net, total };
+};
 
 function saveCart() {
   try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(gmcCart)); } catch (_) {}
@@ -346,7 +434,10 @@ function renderCart() {
   const totalQty = gmcCart.reduce((sum, item) => sum + item.qty, 0);
   const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
   if (cartCountEl) cartCountEl.textContent = totalQty > 99 ? '99+' : String(totalQty);
+  const taxBreakdown = taxInclusiveBreakdown(total);
   if (cartTotalEl) cartTotalEl.textContent = money(total);
+  if (cartNetEl) cartNetEl.textContent = money(taxBreakdown.net);
+  if (cartTaxEl) cartTaxEl.textContent = money(taxBreakdown.tax);
   if (!gmcCart.length) {
     cartItemsEl.innerHTML = '<div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><b>Tu carrito está vacío</b><span>Agrega una presentación para comenzar tu pedido.</span></div>';
     return;
@@ -414,7 +505,8 @@ document.getElementById('cartCheckout')?.addEventListener('click', async event =
     });
     const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const hasQuote = gmcCart.some(item => item.price <= 0);
-    const messageBase = `Hola, GMC BLUE. Deseo solicitar este pedido:\n\n${lines.join('\n')}\n\nSubtotal referencial: ${money(total)}${hasQuote ? '\nHay productos pendientes de cotización.' : ''}\n\nPor favor, confirmen disponibilidad, precio final y condiciones de entrega.`;
+    const tax = taxInclusiveBreakdown(total);
+    const messageBase = `Hola, GMC BLUE. Deseo solicitar este pedido:\n\n${lines.join('\n')}\n\nSubtotal (sin IGV): ${money(tax.net)}\nIGV incluido (18%): ${money(tax.tax)}\nTotal referencial (IGV incluido): ${money(total)}${hasQuote ? '\nHay productos pendientes de cotización.' : ''}\n\nPor favor, confirmen disponibilidad, precio final y condiciones de entrega.`;
     openWhatsApp(messageBase);
     return;
   }
@@ -490,7 +582,8 @@ document.getElementById('cartCheckout')?.addEventListener('click', async event =
     });
     const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const hasQuote = gmcCart.some(item => item.price <= 0);
-    const messageBase = `Hola, GMC BLUE. Deseo solicitar este pedido:\n\n${lines.join('\n')}\n\nSubtotal referencial: ${money(total)}${hasQuote ? '\nHay productos pendientes de cotización.' : ''}\n\nPor favor, confirmen disponibilidad, precio final y condiciones de entrega.`;
+    const tax = taxInclusiveBreakdown(total);
+    const messageBase = `Hola, GMC BLUE. Deseo solicitar este pedido:\n\n${lines.join('\n')}\n\nSubtotal (sin IGV): ${money(tax.net)}\nIGV incluido (18%): ${money(tax.tax)}\nTotal referencial (IGV incluido): ${money(total)}${hasQuote ? '\nHay productos pendientes de cotización.' : ''}\n\nPor favor, confirmen disponibilidad, precio final y condiciones de entrega.`;
 
     const { data: orderId, error } = await client.rpc('gmc_create_order', {
       p_items: items,

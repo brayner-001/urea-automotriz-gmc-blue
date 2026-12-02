@@ -199,3 +199,14 @@ REPARACION RPC/CATALOGO (2026-11-28):
 - Ejecutar una sola vez en el SQL Editor de Supabase, tras revisar.
 - No cambia las politicas RLS existentes ni otorga INSERT directo a anon/authenticated.
 - El sitio local no queda conectado a produccion hasta que se aplique la migracion y se publique el nuevo frontend.
+
+
+--------------------------------------------------------
+NUEVA ACTUALIZACION: VIDEOS, PAGOS, IGV Y WHATSAPP
+--------------------------------------------------------
+Consulta CAMBIOS_COMERCIALES_VIDEOS_IGV_WHATSAPP.md para el detalle.
+- Videos: controles nativos + saltos de 10 segundos hacia adelante/atrás.
+- Pie de página: Yape, Plin y transferencia bancaria.
+- Desglose: subtotal sin IGV, IGV incluido (18%) y total final.
+- WhatsApp comercial: +57 315 9056227 (wa.me/573159056227).
+- No se modificó Supabase ni los archivos SQL.

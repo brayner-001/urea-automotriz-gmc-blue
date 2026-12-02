@@ -3,6 +3,13 @@
    La publishable key es pública; los permisos reales dependen de RLS.
    ========================================================= */
 (() => {
+  const GMC_IGV_RATE = 0.18;
+  const moneyWithTax = value => 'S/ ' + Number(value || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const taxInclusiveBreakdown = gross => {
+    const total = Math.max(0, Number(gross) || 0);
+    const net = total / (1 + GMC_IGV_RATE);
+    return { net, tax: total - net, total };
+  };
   const PROJECT_URL = 'https://agogxfbehbnfdoqgoocf.supabase.co';
   const PUBLISHABLE_KEY = 'sb_publishable_0mrwTwSjxxOZ9y_MbLyWAA_sQ9-32e8';
 
@@ -215,9 +222,17 @@
         items.textContent = 'Sin detalle disponible';
       }
       detail.append(items);
+      const orderTax = taxInclusiveBreakdown(order.total || 0);
+      const orderTaxRows = document.createElement('div');
+      orderTaxRows.className = 'account-tax-breakdown';
+      const orderNetRow = document.createElement('div');
+      orderNetRow.innerHTML = `<span>Subtotal (sin IGV)</span><strong>${moneyWithTax(orderTax.net)}</strong>`;
+      const orderIgvRow = document.createElement('div');
+      orderIgvRow.innerHTML = `<span>IGV incluido (18%)</span><strong>${moneyWithTax(orderTax.tax)}</strong>`;
+      orderTaxRows.append(orderNetRow, orderIgvRow);
       const orderTotal = document.createElement('div');
       orderTotal.className = 'account-total-row';
-      orderTotal.innerHTML = `<span>Total del pedido</span><strong>S/ ${Number(order.total || 0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong>`;
+      orderTotal.innerHTML = `<span>Total del pedido · IGV incluido</span><strong>${moneyWithTax(orderTax.total)}</strong>`;
       const actions = document.createElement('div'); actions.className = 'order-card-actions';
       const detailButton = document.createElement('button');
       detailButton.type = 'button';
@@ -247,7 +262,7 @@
         cancelButton.className = 'order-cancel-button';
         actions.append(cancelButton);
       }
-      card.append(head, meta, orderTotal, detail, actions);
+      card.append(head, meta, orderTaxRows, orderTotal, detail, actions);
       list.append(card);
     });
   }
@@ -269,7 +284,7 @@
       const totalText = card?.querySelector('.account-total-row strong')?.textContent || '';
       const message = `Hola, GMC BLUE. Deseo retomar la coordinación de mi ${orderCode}.\\n${metaText}\\nEstado: ${statusText}\\n\\n${lines.join('\\n') || 'Solicito revisar el detalle de mi pedido.'}\\n\\n${totalText ? `Total: ${totalText}\\n` : ''}Por favor, ayúdenme con la disponibilidad y coordinación.`;
       if (typeof window.openWhatsApp === 'function') window.openWhatsApp(message);
-      else window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+      else window.open(`https://wa.me/573159056227?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
       return;
     }
     if (hideButton) {
@@ -417,10 +432,18 @@
         const product = item.product_id ? currentProductsById.get(item.product_id) : null;
         return !product || !product.active;
       }).length;
+      const listTax = taxInclusiveBreakdown(currentSubtotal);
+      const listTaxRows = document.createElement('div');
+      listTaxRows.className = 'account-tax-breakdown saved-list-tax';
+      const listNetRow = document.createElement('div');
+      listNetRow.innerHTML = `<span>Subtotal (sin IGV)</span><strong>${moneyWithTax(listTax.net)}</strong>`;
+      const listIgvRow = document.createElement('div');
+      listIgvRow.innerHTML = `<span>IGV incluido (18%)</span><strong>${moneyWithTax(listTax.tax)}</strong>`;
+      listTaxRows.append(listNetRow, listIgvRow);
       const totalRow = document.createElement('div');
       totalRow.className = 'account-total-row saved-list-total';
       const totalLabel = document.createElement('span');
-      totalLabel.textContent = `Total referencial${unavailableCount ? ` · ${unavailableCount} producto(s) no disponible(s)` : ''}`;
+      totalLabel.textContent = `Total referencial · IGV incluido${unavailableCount ? ` · ${unavailableCount} producto(s) no disponible(s)` : ''}`;
       const totalValue = document.createElement('strong');
       totalValue.textContent = `S/ ${currentSubtotal.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
       totalRow.append(totalLabel, totalValue);
@@ -439,7 +462,7 @@
       deleteBtn.dataset.savedListDelete = list.id;
       deleteBtn.innerHTML = '<i class="fa-regular fa-trash-can" aria-hidden="true"></i> Eliminar';
       actions.append(loadBtn, renameBtn, deleteBtn);
-      card.append(heading, detail, totalRow, actions);
+      card.append(heading, detail, listTaxRows, totalRow, actions);
       savedListsContainer.append(card);
     });
   }

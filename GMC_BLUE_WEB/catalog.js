@@ -70,6 +70,7 @@
       priceLabel.append(node('small', '', validPrice > 0 ? 'Referencia desde' : 'Precio'));
       priceLabel.append(node('strong', '', validPrice > 0 ? money(validPrice) : 'A cotizar'));
       priceRow.append(priceLabel, node('span', 'price-unit', 'por unidad'));
+      const taxNote = validPrice > 0 ? node('small', 'tax-inclusive-note', 'Precio con IGV incluido') : null;
 
       const button = node('button', 'product-button add-quote');
       button.type = 'button';
@@ -84,7 +85,9 @@
       icon.className = validPrice > 0 ? 'fa-solid fa-plus' : 'fa-solid fa-arrow-right';
       button.append(icon);
 
-      info.append(priceRow, button);
+      info.append(priceRow);
+      if (taxNote) info.append(taxNote);
+      info.append(button);
       card.append(imageWrap, info);
       fragment.append(card);
     });

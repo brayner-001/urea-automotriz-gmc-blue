@@ -853,3 +853,43 @@ body.account-open{overflow:hidden}.account-close:focus-visible,.account-tabs but
 
 .account-tabs[hidden]{display:none!important}
 .account-summary .account-orders{margin-top:12px;padding-top:13px}
+
+
+/* GMC BLUE · mejoras comerciales: IGV, pagos y controles de video */
+.tax-inclusive-note{display:block;margin-top:-5px;margin-bottom:10px;color:#7fa7b9;font-size:9px;letter-spacing:.15px}
+.cart-tax-breakdown,.account-tax-breakdown{display:grid;gap:7px;color:#91aaba;font-size:11px}
+.cart-tax-breakdown>div,.account-tax-breakdown>div{display:flex;justify-content:space-between;gap:14px}
+.cart-tax-breakdown strong,.account-tax-breakdown strong{color:#d8eaf2;font-weight:600}
+.cart-tax-breakdown{padding:0 0 12px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:12px}
+.account-tax-breakdown{padding:10px 13px;background:rgba(5,20,31,.48);border:1px solid rgba(57,196,232,.13);border-radius:10px;margin:10px 0}
+.saved-list-tax{margin-bottom:8px}
+.footer-payments{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(300px,1.2fr) auto;align-items:center;gap:24px;padding:25px 0;border-bottom:1px solid var(--line)}
+.footer-payments-kicker{font-size:9px;letter-spacing:1.7px;font-weight:800;color:var(--cyan)}
+.footer-payments-copy h3{font:700 17px var(--display);color:#f0f7fb;margin:7px 0}
+.footer-payments-copy p{font-size:10px;line-height:1.6;color:var(--muted);margin:0;max-width:330px}
+.payment-methods{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.payment-method{min-width:88px;min-height:56px;padding:9px 12px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0b2030;border:1px solid rgba(57,196,232,.18);border-radius:10px;color:#e9f5fa;font:inherit;font-size:11px;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+.payment-method strong{font-size:10px}
+.payment-mark{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#163d52;color:#51d9f5;font-weight:900;font-size:14px}
+.payment-yape .payment-mark{background:#563a86;color:#fff}
+.payment-plin .payment-mark{background:#174e8d;color:#fff}
+.payment-transfer{max-width:160px}
+.payment-transfer i{font-size:19px;color:var(--cyan)}
+.footer-payment-contact{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:9px;background:rgba(25,190,105,.12);border:1px solid rgba(25,190,105,.32);color:#74e6aa;font-size:10px;font-weight:700;white-space:nowrap}
+.video-frame{position:relative}
+.video-seek-controls{position:absolute;inset:50% auto auto 50%;z-index:4;display:flex;gap:18px;transform:translate(-50%,-50%);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}.video-frame.is-playing .video-seek-controls{opacity:1;visibility:visible}
+.video-seek-button{pointer-events:auto;width:27px;height:27px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(4,17,27,.48);color:#e8f8fc;font-size:11px;cursor:pointer;opacity:.72;transition:opacity .2s,background .2s}
+.video-seek-button:hover{opacity:1;background:rgba(4,17,27,.82)}
+.video-seek-button i{color:var(--cyan)}
+.video-seek-button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.payment-method:hover,.payment-method:focus-visible{border-color:var(--cyan);background:#10364a}.payment-method:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:900px){.footer-payments{grid-template-columns:1fr;gap:16px}.footer-payment-contact{justify-self:start}}
+@media(max-width:520px){.video-seek-controls{gap:16px}.video-seek-button{width:25px;height:25px;font-size:10px}.payment-methods{gap:7px}.payment-method{min-width:80px}.footer{padding-left:6%;padding-right:6%}.account-tax-breakdown{font-size:10px}}
+
+
+/* GMC BLUE · navegación por apartados independientes */
+main > *:not(.page-visible){display:none!important}
+.footer{display:none!important}
+.footer.page-footer-visible{display:block!important}
+.main-nav a[aria-current="page"]{color:var(--cyan)}
+.main-nav a[aria-current="page"]::after{transform:scaleX(1)}
