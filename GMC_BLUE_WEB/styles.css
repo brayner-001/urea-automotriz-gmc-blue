@@ -869,7 +869,7 @@ body.account-open{overflow:hidden}.account-close:focus-visible,.account-tabs but
 .footer-payments-copy p{font-size:10px;line-height:1.6;color:var(--muted);margin:0;max-width:330px}
 .payment-methods{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
 .payment-method{min-width:88px;min-height:56px;padding:9px 12px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0b2030;border:1px solid rgba(57,196,232,.18);border-radius:10px;color:#e9f5fa;font:inherit;font-size:11px;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
-.payment-method strong{font-size:10px}
+.payment-method strong{font-size:12px}
 .payment-mark{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#163d52;color:#51d9f5;font-weight:900;font-size:14px}
 .payment-yape .payment-mark{background:#563a86;color:#fff}
 .payment-plin .payment-mark{background:#174e8d;color:#fff}
