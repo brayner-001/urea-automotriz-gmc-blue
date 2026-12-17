@@ -61,9 +61,7 @@ function updateEstimate() {
   const price = Number(productSelect.value);
   const qty = Math.max(1, Number(quantityInput.value) || 1);
   quantityInput.value = qty;
-  estimateValue.textContent = price > 0
-    ? 'S/ ' + (price * qty).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2})
-    : 'A cotizar';
+  estimateValue.textContent = 'A cotizar';
 }
 productSelect?.addEventListener('change', updateEstimate);
 quantityInput?.addEventListener('input', updateEstimate);
@@ -265,10 +263,10 @@ if ('IntersectionObserver' in window) {
    Carrito local, cantidades, totales y pedido por WhatsApp.
    ========================================================= */
 const GMC_PRODUCTS = [
-  { name: 'Bidón automotriz 20 L', price: 65, image: 'assets/bidon_gmc.jpg', productId: 'b89f4890-f3d2-428c-bb98-082b4c7fe3c7' },
-  { name: 'Caja de urea 20 L', price: 58, image: 'assets/caja_gmc.jpg', productId: 'd260b806-4911-4f2b-8565-d0201c71fb84' },
-  { name: 'Cilindro industrial 208 L', price: 529, image: 'assets/cilindro_gmc.jpg', productId: '78496b2c-5f14-493b-ad94-22ad169f4ebd' },
-  { name: 'Contenedor IBC 1,000 L', price: 1600, image: 'assets/ibc_gmc.jpg', productId: 'f9e57a6c-ce47-4f7d-ac3f-4fd8e65e68eb' }
+  { name: 'Bidón automotriz 20 L', price: 0, image: 'assets/bidon_gmc.jpg', productId: 'b89f4890-f3d2-428c-bb98-082b4c7fe3c7' },
+  { name: 'Caja de urea 20 L', price: 0, image: 'assets/caja_gmc.jpg', productId: 'd260b806-4911-4f2b-8565-d0201c71fb84' },
+  { name: 'Cilindro industrial 208 L', price: 0, image: 'assets/cilindro_gmc.jpg', productId: '78496b2c-5f14-493b-ad94-22ad169f4ebd' },
+  { name: 'Contenedor IBC 1,000 L', price: 0, image: 'assets/ibc_gmc.jpg', productId: 'f9e57a6c-ce47-4f7d-ac3f-4fd8e65e68eb' }
 ];
 const CART_STORAGE_KEY = 'gmcBlueCartV2';
 const normalizeProductName = value => String(value || '')
@@ -332,7 +330,7 @@ try {
   if (Array.isArray(stored)) gmcCart = stored.filter(item =>
     item && typeof item.name === 'string' && Number.isFinite(Number(item.price)) &&
     Number.isFinite(Number(item.qty)) && Number(item.qty) > 0
-  );
+  ).map(item => ({ ...item, price: 0 }));
 } catch (_) { gmcCart = []; }
 
 const cartDrawer = document.getElementById('cartDrawer');
@@ -381,12 +379,10 @@ function removeCartItem(index) {
 function renderCart() {
   if (!cartItemsEl) return;
   const totalQty = gmcCart.reduce((sum, item) => sum + item.qty, 0);
-  const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
   if (cartCountEl) cartCountEl.textContent = totalQty > 99 ? '99+' : String(totalQty);
-  const taxBreakdown = taxInclusiveBreakdown(total);
-  if (cartTotalEl) cartTotalEl.textContent = money(total);
-  if (cartNetEl) cartNetEl.textContent = money(taxBreakdown.net);
-  if (cartTaxEl) cartTaxEl.textContent = money(taxBreakdown.tax);
+  if (cartTotalEl) cartTotalEl.textContent = 'A cotizar';
+  if (cartNetEl) cartNetEl.textContent = 'A cotizar';
+  if (cartTaxEl) cartTaxEl.textContent = 'A cotizar';
   if (!gmcCart.length) {
     cartItemsEl.innerHTML = '<div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><b>Tu carrito está vacío</b><span>Agrega una presentación para comenzar tu pedido.</span></div>';
     return;
@@ -396,7 +392,7 @@ function renderCart() {
       <img src="${item.image}" alt="" loading="lazy">
       <div class="cart-item-main">
         <b>${escapeCartText(item.name)}</b>
-        <span class="cart-item-price">${item.price > 0 ? money(item.price) + ' / unidad' : 'Precio a cotizar'}</span>
+        <span class="cart-item-price">${item.price > 0 ? money(item.price) + ' / unidad' : 'A cotizar'}</span>
         <div class="cart-item-controls">
           <div class="cart-qty">
             <button type="button" data-cart-minus="${index}" aria-label="Disminuir cantidad">−</button>
@@ -443,7 +439,6 @@ document.getElementById('cartClear')?.addEventListener('click', () => {
 });
 document.getElementById('cartCheckout')?.addEventListener('click', () => {
   if (!gmcCart.length) { openCart(); return; }
-  const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
   alert(
     'Simulación de solicitud completada.\\n\\n' +
     gmcCart.map(item => `${item.name} × ${item.qty}`).join('\\n') +

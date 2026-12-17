@@ -24,12 +24,8 @@
 
   // SKU como clave estable: nombres visibles pueden cambiar, los SKU/UUID no.
   const EXPECTED_SKUS = ['20L-BIDON', '20L-CAJA', '208L-CILINDRO', '1000L-IBC'];
-  const REFERENCE_PRICES = { '20L-BIDON': 65, '20L-CAJA': 58, '208L-CILINDRO': 529, '1000L-IBC': 1600 };
-  const effectivePrice = product => {
-    const databasePrice = Number(product?.price);
-    if (product?.sku === '1000L-IBC') return REFERENCE_PRICES['1000L-IBC'];
-    return Number.isFinite(databasePrice) && databasePrice >= 0 ? databasePrice : 0;
-  };
+  // Modo prototipo: todos los productos se muestran únicamente como A cotizar.
+  const effectivePrice = () => 0;
   window.gmcGetEffectiveProductPrice = effectivePrice;
 
   const node = (tag, className, text) => {
@@ -67,7 +63,7 @@
 
       const priceRow = node('div', 'price-row');
       const priceLabel = node('div');
-      priceLabel.append(node('small', '', validPrice > 0 ? 'Referencia desde' : 'Precio'));
+      priceLabel.append(node('small', '', 'Precio'));
       priceLabel.append(node('strong', '', validPrice > 0 ? money(validPrice) : 'A cotizar'));
       priceRow.append(priceLabel, node('span', 'price-unit', 'por unidad'));
       const taxNote = validPrice > 0 ? node('small', 'tax-inclusive-note', 'Precio con IGV incluido') : null;
@@ -80,9 +76,9 @@
       button.dataset.priceFallback = String(product.sku === '1000L-IBC' && databasePrice !== REFERENCE_PRICES['1000L-IBC']);
       button.dataset.image = imageUrl;
       button.dataset.productId = String(product.id || '');
-      button.append(document.createTextNode(validPrice > 0 ? 'Agregar a cotización' : 'Solicitar cotización'));
+      button.append(document.createTextNode('Solicitar cotización'));
       const icon = document.createElement('i');
-      icon.className = validPrice > 0 ? 'fa-solid fa-plus' : 'fa-solid fa-arrow-right';
+      icon.className = 'fa-solid fa-arrow-right';
       button.append(icon);
 
       info.append(priceRow);
@@ -103,7 +99,7 @@
       const option = document.createElement('option');
       option.value = String(price);
       option.dataset.name = String(product.name || 'Producto GMC BLUE');
-      option.textContent = `${option.dataset.name}${Number(option.value) > 0 ? '' : ' (cotizar)'}`;
+      option.textContent = `${option.dataset.name} (A cotizar)`;
       return option;
     });
     if (!options.length) return;
