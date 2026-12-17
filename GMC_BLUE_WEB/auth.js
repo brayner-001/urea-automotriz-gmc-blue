@@ -239,11 +239,6 @@
       detailButton.dataset.orderDetailToggle = order.id;
       detailButton.innerHTML = '<i class="fa-regular fa-eye" aria-hidden="true"></i> Ver detalle';
       actions.append(detailButton);
-      const whatsappButton = document.createElement('button');
-      whatsappButton.type = 'button';
-      whatsappButton.dataset.orderWhatsapp = order.id;
-      whatsappButton.innerHTML = '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp';
-      actions.append(whatsappButton);
       // El cliente solo puede quitar del historial pedidos ya cancelados.
       // Los pedidos activos o completados no muestran esta acción.
       if (order.status === 'cancelled') {
@@ -270,23 +265,7 @@
   document.getElementById('ordersList')?.addEventListener('click', async event => {
     const detailButton = event.target.closest('[data-order-detail-toggle]');
     const cancelButton = event.target.closest('[data-order-cancel]');
-    const whatsappButton = event.target.closest('[data-order-whatsapp]');
     const hideButton = event.target.closest('[data-order-hide]');
-    if (whatsappButton) {
-      const orderId = whatsappButton.dataset.orderWhatsapp;
-      const card = whatsappButton.closest('.order-card');
-      const detailText = card?.querySelector('.order-detail-items');
-      const orderCode = card?.querySelector('.order-card-head strong')?.textContent || 'Pedido GMC BLUE';
-      const metaText = card?.querySelector('.order-card-meta')?.textContent || '';
-      const statusText = card?.querySelector('.order-status')?.textContent || '';
-      const lines = Array.from(detailText?.querySelectorAll('.order-detail-line') || [])
-        .map(line => `• ${line.children[0]?.textContent || 'Producto'} — ${line.children[1]?.textContent || ''}`);
-      const totalText = card?.querySelector('.account-total-row strong')?.textContent || '';
-      const message = `Hola, GMC BLUE. Deseo retomar la coordinación de mi ${orderCode}.\\n${metaText}\\nEstado: ${statusText}\\n\\n${lines.join('\\n') || 'Solicito revisar el detalle de mi pedido.'}\\n\\n${totalText ? `Total: ${totalText}\\n` : ''}Por favor, ayúdenme con la disponibilidad y coordinación.`;
-      if (typeof window.openWhatsApp === 'function') window.openWhatsApp(message);
-      else window.open(`https://wa.me/573159056227?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-      return;
-    }
     if (hideButton) {
       const orderId = hideButton.dataset.orderHide;
       if (!currentUser || !orderId) return;

@@ -70,64 +70,13 @@ quantityInput?.addEventListener('input', updateEstimate);
 document.getElementById('minusQty')?.addEventListener('click', () => { quantityInput.value = Math.max(1, Number(quantityInput.value) - 1); updateEstimate(); });
 document.getElementById('plusQty')?.addEventListener('click', () => { quantityInput.value = Math.min(9999, Number(quantityInput.value) + 1); updateEstimate(); });
 
-const GMC_WHATSAPP_PHONE = '573159056227'; // +57 315 9056227, número comercial confirmado.
-
-function openWhatsApp(message) {
-  const phone = GMC_WHATSAPP_PHONE;
-  const url = phone
-    ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
-    : `https://wa.me/?text=${encodeURIComponent(message)}`;
-  window.open(url, '_blank', 'noopener,noreferrer');
-}
-
+// MODO PROTOTIPO: no se abren aplicaciones ni servicios externos de contacto.
 document.getElementById('sendQuote')?.addEventListener('click', () => {
-  const option = productSelect.options[productSelect.selectedIndex];
-  const name = option.dataset.name;
-  const qty = Math.max(1, Number(quantityInput.value) || 1);
-  const price = Number(productSelect.value);
-  const gross = price * qty;
-  const breakdown = taxInclusiveBreakdown(gross);
-  const total = price > 0 ? `${money(gross)} (IGV incluido; valor de venta ${money(breakdown.net)} + IGV ${money(breakdown.tax)})` : 'A cotizar';
-  openWhatsApp(`Hola, GMC BLUE. Deseo solicitar una cotización.\\n\\nPresentación: ${name}\\nCantidad: ${qty}\\nEstimado referencial: ${total}\\n\\nPor favor, confirmen precio, disponibilidad y condiciones de entrega.`);
+  alert('Esta función está desactivada en el prototipo. No se enviaron datos ni se abrió ningún servicio externo.');
 });
-// Delegación de eventos: también funciona cuando el catálogo se renderiza desde Supabase.
-document.querySelector('#productos .product-grid')?.addEventListener('click', event => {
-  const button = event.target.closest('.add-quote');
-  if (!button) return;
-  const productName = button.dataset.product || 'Producto GMC BLUE';
-  const catalogMatch = findCatalogProduct({ name: productName });
-  addProductToCart({
-    name: catalogMatch?.name || productName,
-    price: catalogMatch ? (window.gmcGetEffectiveProductPrice ? window.gmcGetEffectiveProductPrice(catalogMatch) : Number(catalogMatch.price)) : Math.max(0, Number(button.dataset.price) || 0),
-    image: catalogMatch?.image_url || button.dataset.image || button.closest('.product-card')?.querySelector('img')?.getAttribute('src') || '',
-    productId: button.dataset.productId || catalogMatch?.id || null,
-    unit: 'unidad'
-  });
-  openCart();
-});
-const contactMessage = 'Hola, GMC BLUE. Quisiera recibir información sobre sus presentaciones de urea automotriz y condiciones de cotización.';
-['contactWhatsapp','floatingWhatsapp'].forEach(id => document.getElementById(id)?.addEventListener('click', e => {
-  e.preventDefault(); openWhatsApp(contactMessage);
-}));
 document.getElementById('year').textContent = new Date().getFullYear();
 
-document.getElementById('contactEmail')?.addEventListener('click', function(e) {
-  e.preventDefault();
-  const email = 'gmcblue2020@gmail.com';
-  const subject = encodeURIComponent('Solicitud de cotización - GMC BLUE');
-  const body = encodeURIComponent('Hola, GMC BLUE.\n\nDeseo solicitar una cotización de urea automotriz.\n- Presentación de interés: \n- Cantidad estimada: \n- Ciudad de entrega: \n\nQuedo atento a su respuesta.');
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-  if (isMobile) {
-    window.location.href = 'mailto:' + email + '?subject=' + subject + '&body=' + body;
-  } else {
-    const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + email + '&su=' + subject + '&body=' + body;
-    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
-  }
-});
-
-
-
+// El contacto por correo/Gmail está desactivado en esta versión de demostración.
 
 // Mantiene un solo video reproduciéndose y muestra sus controles rápidos.
 document.querySelectorAll('.video-grid video, .video-featured video').forEach(video => {
@@ -492,122 +441,14 @@ document.getElementById('cartClear')?.addEventListener('click', () => {
   saveCart();
   renderCart();
 });
-document.getElementById('cartCheckout')?.addEventListener('click', async event => {
-  const button = event.currentTarget;
+document.getElementById('cartCheckout')?.addEventListener('click', () => {
   if (!gmcCart.length) { openCart(); return; }
-  const client = window.gmcSupabaseClient;
-  const { data: sessionData } = client ? await client.auth.getSession() : { data: { session: null } };
-  const user = sessionData?.session?.user;
-  if (!user) {
-    const lines = gmcCart.map(item => {
-      const lineTotal = item.price > 0 ? money(item.price * item.qty) : 'A cotizar';
-      return `• ${item.name} | Cantidad: ${item.qty} | ${lineTotal}`;
-    });
-    const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const hasQuote = gmcCart.some(item => item.price <= 0);
-    const tax = taxInclusiveBreakdown(total);
-    const messageBase = `Hola, GMC BLUE. Deseo solicitar este pedido:\n\n${lines.join('\n')}\n\nSubtotal (sin IGV): ${money(tax.net)}\nIGV incluido (18%): ${money(tax.tax)}\nTotal referencial (IGV incluido): ${money(total)}${hasQuote ? '\nHay productos pendientes de cotización.' : ''}\n\nPor favor, confirmen disponibilidad, precio final y condiciones de entrega.`;
-    openWhatsApp(messageBase);
-    return;
-  }
-
-  // Un usuario autenticado solo puede registrar productos sincronizados con
-  // Supabase. Evita crear pedidos con tarjetas locales o datos desactualizados.
-  if (window.gmcCatalogSyncStatus !== 'ready') {
-    const reason = window.gmcCatalogSyncError || 'El catálogo todavía no ha confirmado sus productos activos.';
-    alert(`No se puede registrar el pedido porque el catálogo no está sincronizado con Supabase. ${reason} Recarga la página y vuelve a intentarlo.`);
-    return;
-  }
-
-  // Resolver UUIDs faltantes directamente desde Supabase antes de crear el pedido.
-  // Esto también repara carritos antiguos guardados en localStorage.
-  const normalizeNameForLookup = value => String(value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-
-  const originalText = button.innerHTML;
-  button.disabled = true;
-  button.textContent = 'Registrando pedido…';
-  try {
-    const { data: activeProducts, error: productsError } = await client
-      .from('products')
-      .select('id,name,sku,price,active')
-      .eq('active', true);
-
-    if (productsError) throw new Error(`No se pudo verificar el catálogo en Supabase: ${productsError.message}`);
-
-    // El precio referencial IBC de S/ 1,600 es respaldo visual local mientras la
-    // base siga en cero. No se registra un pedido con un precio discrepante.
-    const ibcDatabaseProduct = (activeProducts || []).find(product => product.sku === '1000L-IBC');
-    if (gmcCart.some(item => item.productId === 'f9e57a6c-ce47-4f7d-ac3f-4fd8e65e68eb' || normalizeProductName(item.name).includes('contenedor ibc')) &&
-        (!ibcDatabaseProduct || Number(ibcDatabaseProduct.price) !== 1600)) {
-      throw new Error('El IBC figura con precio S/ 1,600 en la web, pero Supabase todavía no confirma ese precio. No se registró el pedido. Actualiza primero el precio del SKU 1000L-IBC en Supabase. Tu carrito se conserva.');
-    }
-
-    const productsByName = new Map(
-      (activeProducts || []).map(product => [normalizeNameForLookup(product.name), product])
-    );
-
-    const items = [];
-    for (const item of gmcCart) {
-      let product = item.productId
-        ? (activeProducts || []).find(candidate => candidate.id === item.productId)
-        : null;
-
-      if (!product) {
-        product = productsByName.get(normalizeNameForLookup(item.name));
-      }
-
-      if (!product?.id) {
-        throw new Error(`No se encontró "${item.name}" como producto activo en Supabase. Elimina ese artículo del carrito y agrégalo nuevamente desde el catálogo actualizado.`);
-      }
-
-      // Reconciliar el carrito con el UUID y precio actuales de la base de datos.
-      item.productId = product.id;
-      item.name = product.name;
-      item.price = Number(product.price);
-      items.push({ product_id: product.id, quantity: item.qty });
-    }
-    saveCart();
-    renderCart();
-
-    // Construir el resumen después de reconciliar los datos con Supabase,
-    // para que el mensaje y el total no conserven precios antiguos del carrito.
-    const lines = gmcCart.map(item => {
-      const lineTotal = item.price > 0 ? money(item.price * item.qty) : 'A cotizar';
-      return `• ${item.name} | Cantidad: ${item.qty} | ${lineTotal}`;
-    });
-    const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const hasQuote = gmcCart.some(item => item.price <= 0);
-    const tax = taxInclusiveBreakdown(total);
-    const messageBase = `Hola, GMC BLUE. Deseo solicitar este pedido:\n\n${lines.join('\n')}\n\nSubtotal (sin IGV): ${money(tax.net)}\nIGV incluido (18%): ${money(tax.tax)}\nTotal referencial (IGV incluido): ${money(total)}${hasQuote ? '\nHay productos pendientes de cotización.' : ''}\n\nPor favor, confirmen disponibilidad, precio final y condiciones de entrega.`;
-
-    const { data: orderId, error } = await client.rpc('gmc_create_order', {
-      p_items: items,
-      p_notes: hasQuote ? 'Incluye producto(s) a cotizar. Confirmar precio final y disponibilidad por WhatsApp.' : 'Solicitud de cotización desde la web GMC BLUE.'
-    });
-    if (error) {
-      if (error.code === '22023' && /producto.*disponible/i.test(error.message || '')) {
-        const submitted = items.map(item => `${item.product_id} (cantidad ${item.quantity})`).join(', ');
-        throw new Error(`La función de pedidos no encuentra como activo uno de estos UUID: ${submitted}. Verifica que la función y la tabla products estén en el mismo proyecto de Supabase. Detalle original: ${error.message}`);
-      }
-      throw error;
-    }
-    if (!orderId) throw new Error('Supabase no devolvió el identificador del pedido.');
-    const orderMessage = `${messageBase}\n\nCódigo de pedido GMC BLUE: ${orderId}`;
-    openWhatsApp(orderMessage);
-    button.textContent = 'Pedido registrado ✓';
-    // El carrito se conserva hasta que el cliente decida vaciarlo.
-  } catch (error) {
-    console.error('GMC BLUE: no se pudo registrar el pedido.', error);
-    alert(`No se pudo registrar el pedido: ${error.message || 'Error de conexión'}. Tu carrito se conserva. Puedes volver a intentarlo.`);
-    button.innerHTML = originalText;
-  } finally {
-    button.disabled = false;
-  }
+  const total = gmcCart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  alert(
+    'Simulación de solicitud completada.\\n\\n' +
+    gmcCart.map(item => `${item.name} × ${item.qty}`).join('\\n') +
+    `\\n\\nTotal referencial: ${money(total)}\\n\\nModo prototipo: no se envió ningún pedido ni se contactó con WhatsApp, correo o Gmail.`
+  );
 });
 renderCart();
 window.addEventListener('gmc:catalog-loaded', event => {

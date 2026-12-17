@@ -270,8 +270,8 @@
         <label for="quantity">Cantidad de unidades</label>
         <div class="quantity-control"><button type="button" id="minusQty" aria-label="Disminuir">−</button><input type="number" id="quantity" min="1" max="9999" value="1"><button type="button" id="plusQty" aria-label="Aumentar">+</button></div>
         <div class="estimate"><span>Estimado referencial · IGV incluido</span><strong id="estimateValue">S/ 65.00</strong></div>
-        <button class="btn btn-primary quote-submit" id="sendQuote">Preparar solicitud por WhatsApp <i class="fa-brands fa-whatsapp"></i></button>
-        <p class="form-hint">Se abrirá WhatsApp con el número comercial de GMC BLUE y el detalle de tu solicitud.</p>
+        <button class="btn btn-primary quote-submit" id="sendQuote" type="button" disabled aria-disabled="true">Solicitudes externas desactivadas · Modo prototipo</button>
+        <p class="form-hint">La comunicación externa está desactivada en esta versión de demostración.</p>
       </div>
     </section>
 
@@ -282,7 +282,7 @@
 
     <section class="contact section" id="contacto">
       <div class="contact-main"><div class="section-kicker">11 / CONTACTO</div><h2>Tu próximo abastecimiento <span>empieza aquí.</span></h2><p>Solicita información sobre presentaciones, volúmenes y condiciones de entrega.</p><a class="btn btn-primary" href="#cotizador">Iniciar cotización <i class="fa-solid fa-arrow-right"></i></a></div>
-      <div class="contact-side"><div class="contact-card"><i class="fa-brands fa-whatsapp"></i><div><small>ATENCIÓN COMERCIAL</small><b>Escríbenos por WhatsApp</b><a href="#" id="contactWhatsapp">Iniciar conversación <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div><div class="contact-card"><i class="fa-solid fa-envelope"></i><div><small>CORREO</small><b>Solicita información</b><a href="mailto:gmcblue2020@gmail.com" id="contactEmail">Completa tu solicitud por correo <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div><div class="contact-card"><i class="fa-solid fa-location-dot"></i><div><small>COBERTURA</small><b>Perú</b><a href="https://maps.app.goo.gl/kKFciu1qTqfepHiTA" target="_blank">Consulta disponibilidad de despacho según destino <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div></div>
+      <div class="contact-side"><div class="contact-card"><i class="fa-solid fa-ban"></i><div><small>MODO PROTOTIPO</small><b>Canales de contacto desactivados</b><span>WhatsApp y correo electrónico no están disponibles en esta demostración.</span></div></div><div class="contact-card"><i class="fa-solid fa-location-dot"></i><div><small>COBERTURA</small><b>Perú</b><span>Información referencial para la demostración.</span></div></div></div>
     </section>
   </main>
 
@@ -305,9 +305,7 @@
           <img class="payment-mark" aria-hidden="true" src="assets/bcp.jpg" ></img><strong>BCP</strong>
         </a>
       </div>
-      <a class="footer-payment-contact" href="https://wa.me/573159056227" target="_blank" rel="noopener noreferrer">
-        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Coordinar pago por WhatsApp
-      </a>
+      <span class="footer-payment-contact" aria-disabled="true"><i class="fa-solid fa-ban" aria-hidden="true"></i> Coordinación externa desactivada en modo prototipo</span>
     </section>
     <div class="footer-bottom"><span>© <span id="year"></span> GMC BLUE. Todos los derechos reservados.</span><span>UREA AUTOMOTRIZ · PERÚ</span></div>
   </footer>
@@ -315,9 +313,9 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compras" aria-hidden="true">
     <div class="cart-head"><div><span class="cart-eyebrow">GMC BLUE · PEDIDO</span><h2>Tu carrito</h2></div><button class="cart-close" id="cartClose" type="button" aria-label="Cerrar carrito"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="cart-items" id="cartItems"><div class="cart-empty"><i class="fa-solid fa-cart-shopping"></i><b>Tu carrito está vacío</b><span>Agrega una presentación para comenzar tu pedido.</span></div></div>
-    <div class="cart-footer"><div class="cart-tax-breakdown" id="cartTaxBreakdown" aria-live="polite"><div><span>Subtotal (sin IGV)</span><strong id="cartNet">S/ 0.00</strong></div><div><span>IGV incluido (18%)</span><strong id="cartTax">S/ 0.00</strong></div></div><div class="cart-total"><span>Total (IGV incluido)</span><strong id="cartTotal">S/ 0.00</strong></div><p>El precio final se confirma según volumen, disponibilidad y destino. Los productos «A cotizar» se consultan por WhatsApp.</p><button class="btn btn-primary cart-checkout" id="cartCheckout" type="button">Continuar por WhatsApp <i class="fa-brands fa-whatsapp"></i></button><button class="cart-save-list" id="cartSaveList" type="button"><i class="fa-solid fa-bookmark"></i> Guardar lista de productos</button><button class="cart-clear" id="cartClear" type="button">Vaciar carrito</button></div>
+    <div class="cart-footer"><div class="cart-tax-breakdown" id="cartTaxBreakdown" aria-live="polite"><div><span>Subtotal (sin IGV)</span><strong id="cartNet">S/ 0.00</strong></div><div><span>IGV incluido (18%)</span><strong id="cartTax">S/ 0.00</strong></div></div><div class="cart-total"><span>Total (IGV incluido)</span><strong id="cartTotal">S/ 0.00</strong></div><p>El precio final se confirma según volumen, disponibilidad y destino. Los productos «A cotizar» son referenciales en este prototipo.</p><button class="btn btn-primary cart-checkout" id="cartCheckout" type="button">Simular solicitud (prototipo)</button><button class="cart-save-list" id="cartSaveList" type="button"><i class="fa-solid fa-bookmark"></i> Guardar lista de productos</button><button class="cart-clear" id="cartClear" type="button">Vaciar carrito</button></div>
   </aside>
-  <a class="floating-whatsapp" id="floatingWhatsapp" href="#" aria-label="Contactar por WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+
 
   <section class="account-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" hidden>
     <div class="account-panel">
